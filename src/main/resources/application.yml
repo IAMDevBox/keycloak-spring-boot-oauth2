@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: keycloak-spring-boot-oauth2
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Must exactly match the 'iss' claim in Keycloak tokens
+          # Format: {keycloak-url}/realms/{realm-name}
+          issuer-uri: http://localhost:8080/realms/demo
+
+server:
+  port: 8081
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    com.iamdevbox: DEBUG
