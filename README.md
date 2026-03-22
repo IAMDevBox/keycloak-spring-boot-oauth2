@@ -2,7 +2,7 @@
 
 Production-ready Spring Boot 3.x OAuth2 Resource Server with Keycloak integration. Features JWT validation, Keycloak realm role extraction, multi-tenant support, and Testcontainers integration tests.
 
-📖 **Full tutorial**: [Keycloak Spring Boot OAuth2 Integration: Complete Developer Guide](https://www.iamdevbox.com/posts/keycloak-spring-boot-oauth2-integration-complete-guide/)
+📖 **Full tutorial**: [Keycloak Spring Boot OAuth2 Integration: Complete Developer Guide](https://www.iamdevbox.com/posts/keycloak-spring-boot-oauth2-integration-complete-guide/?utm_source=github&utm_medium=companion-repo&utm_campaign=keycloak-spring-boot-oauth2)
 
 ## Features
 
@@ -131,11 +131,11 @@ Maps to Spring Security authorities: `ROLE_USER`, `ROLE_ADMIN`.
 
 ## Related IAMDevBox Resources
 
-- 📖 [Full Tutorial: Keycloak Spring Boot OAuth2 Integration](https://www.iamdevbox.com/posts/keycloak-spring-boot-oauth2-integration-complete-guide/)
-- 🐳 [Keycloak Docker Compose Production Guide](https://www.iamdevbox.com/posts/keycloak-docker-compose-production-deployment-guide/)
-- 🔐 [Keycloak Complete Guide](https://www.iamdevbox.com/posts/keycloak-complete-guide-open-source-iam-platform/)
-- 🔑 [OAuth 2.0 PKCE Implementation](https://www.iamdevbox.com/posts/understanding-code_verifier-in-oauth-20-pkce-implementation-security-benefits-and-practical-examples/)
-- 🛠️ [JWT Decode Tool](https://www.iamdevbox.com/tools/jwt-decode/)
+- 📖 [Full Tutorial: Keycloak Spring Boot OAuth2 Integration](https://www.iamdevbox.com/posts/keycloak-spring-boot-oauth2-integration-complete-guide/?utm_source=github&utm_medium=companion-repo&utm_campaign=keycloak-spring-boot-oauth2)
+- 🐳 [Keycloak Docker Compose Production Guide](https://www.iamdevbox.com/posts/keycloak-docker-compose-production-deployment-guide/?utm_source=github&utm_medium=companion-repo&utm_campaign=keycloak-spring-boot-oauth2)
+- 🔐 [Keycloak Complete Guide](https://www.iamdevbox.com/posts/keycloak-complete-guide-open-source-iam-platform/?utm_source=github&utm_medium=companion-repo&utm_campaign=keycloak-spring-boot-oauth2)
+- 🔑 [OAuth 2.0 PKCE Implementation](https://www.iamdevbox.com/posts/understanding-code_verifier-in-oauth-20-pkce-implementation-security-benefits-and-practical-examples/?utm_source=github&utm_medium=companion-repo&utm_campaign=keycloak-spring-boot-oauth2)
+- 🛠️ [JWT Decode Tool](https://www.iamdevbox.com/tools/jwt-decode/?utm_source=github&utm_medium=companion-repo&utm_campaign=keycloak-spring-boot-oauth2)
 
 ## License
 
