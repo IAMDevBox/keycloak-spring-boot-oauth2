@@ -21,10 +21,10 @@ public class UserController {
 
     /**
      * Returns profile information from the Keycloak JWT token.
-     * Requires ROLE_USER or ROLE_ADMIN authority.
+     * Requires ROLE_USER authority.
      */
     @GetMapping("/profile")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @PreAuthorize("hasRole('USER')")
     public Map<String, Object> getProfile(@AuthenticationPrincipal Jwt jwt) {
         Map<String, Object> realmAccess = jwt.getClaim("realm_access");
         List<String> roles = realmAccess != null

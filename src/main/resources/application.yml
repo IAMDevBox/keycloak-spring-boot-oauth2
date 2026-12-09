@@ -8,11 +8,18 @@ spring:
           # Must exactly match the 'iss' claim in Keycloak tokens
           # Format: {keycloak-url}/realms/{realm-name}
           issuer-uri: http://localhost:8080/realms/demo
+          # Reject tokens that were not issued for this API
+          audiences: demo-app
 
 server:
   port: 8081
 
 logging:
   level:
-    org.springframework.security: DEBUG
+    org.springframework.security: INFO
     com.iamdevbox: DEBUG
+
+app:
+  client-id: demo-app
+  # Used only with --spring.profiles.active=multitenant
+  trusted-issuers: http://localhost:8080/realms/demo

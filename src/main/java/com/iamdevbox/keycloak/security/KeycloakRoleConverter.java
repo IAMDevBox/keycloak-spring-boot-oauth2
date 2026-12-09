@@ -1,59 +1,48 @@
 package com.iamdevbox.keycloak.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 /**
- * Converts Keycloak JWT token claims to Spring Security GrantedAuthority objects.
+ * Maps Keycloak roles to Spring Security authorities.
  *
- * Keycloak places realm roles inside realm_access.roles (nested JSON), not in
- * the standard OAuth2 scope claim. This converter bridges that gap.
- *
- * Full explanation: https://www.iamdevbox.com/posts/keycloak-spring-boot-oauth2-integration-complete-guide/
+ * Reads realm_access.roles and resource_access.{this client}.roles only.
+ * Roles belonging to other clients are ignored on purpose: otherwise an
+ * "admin" role on an unrelated client would grant ROLE_ADMIN here.
  */
 @Component
 public class KeycloakRoleConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 
-    // System roles assigned to all Keycloak users — typically not meaningful for app authorization
-    private static final Set<String> KEYCLOAK_SYSTEM_ROLES = Set.of(
-        "offline_access", "uma_authorization", "default-roles-demo"
-    );
+    private final String clientId;
+
+    public KeycloakRoleConverter(@Value("${app.client-id}") String clientId) {
+        this.clientId = clientId;
+    }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Collection<GrantedAuthority> convert(Jwt jwt) {
-        List<GrantedAuthority> authorities = new ArrayList<>();
+        Map<String, Object> resourceAccess = jwt.getClaimAsMap("resource_access");
+        Object ownClient = resourceAccess == null ? null : resourceAccess.get(clientId);
 
-        // 1. Extract realm-level roles from realm_access.roles
-        Map<String, Object> realmAccess = jwt.getClaim("realm_access");
-        if (realmAccess != null) {
-            List<String> realmRoles = (List<String>) realmAccess.getOrDefault("roles", Collections.emptyList());
-            realmRoles.stream()
-                .filter(role -> !KEYCLOAK_SYSTEM_ROLES.contains(role))
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
-                .forEach(authorities::add);
+        return Stream.concat(roles(jwt.getClaimAsMap("realm_access")), roles(ownClient))
+            .<GrantedAuthority>map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
+            .distinct()
+            .toList();
+    }
+
+    private static Stream<String> roles(Object access) {
+        if (access instanceof Map<?, ?> map && map.get("roles") instanceof List<?> list) {
+            return list.stream().map(String::valueOf);
         }
-
-        // 2. Extract client-level roles from resource_access.{clientId}.roles
-        Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
-        if (resourceAccess != null) {
-            resourceAccess.values().stream()
-                .filter(v -> v instanceof Map)
-                .flatMap(v -> {
-                    Map<String, Object> clientAccess = (Map<String, Object>) v;
-                    List<String> clientRoles = (List<String>) clientAccess.getOrDefault("roles", Collections.emptyList());
-                    return clientRoles.stream();
-                })
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
-                .forEach(authorities::add);
-        }
-
-        return authorities;
+        return Stream.empty();
     }
 }

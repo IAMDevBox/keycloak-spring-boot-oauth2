@@ -12,16 +12,38 @@
       "enabled": true,
       "clientAuthenticatorType": "client-secret",
       "secret": "demo-secret",
-      "redirectUris": ["http://localhost:8081/*"],
-      "webOrigins": ["http://localhost:8081"],
+      "redirectUris": [
+        "http://localhost:8081/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8081"
+      ],
       "directAccessGrantsEnabled": true,
-      "protocol": "openid-connect"
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "demo-app-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "demo-app",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
     }
   ],
   "roles": {
     "realm": [
-      {"name": "USER", "description": "Standard application user"},
-      {"name": "ADMIN", "description": "Administrator with full access"}
+      {
+        "name": "USER",
+        "description": "Standard application user"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrator with full access"
+      }
     ]
   },
   "users": [
@@ -32,9 +54,15 @@
       "firstName": "Test",
       "lastName": "User",
       "credentials": [
-        {"type": "password", "value": "password", "temporary": false}
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["USER"]
+      "realmRoles": [
+        "USER"
+      ]
     },
     {
       "username": "adminuser",
@@ -43,9 +71,16 @@
       "firstName": "Admin",
       "lastName": "User",
       "credentials": [
-        {"type": "password", "value": "password", "temporary": false}
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["USER", "ADMIN"]
+      "realmRoles": [
+        "USER",
+        "ADMIN"
+      ]
     }
   ]
 }

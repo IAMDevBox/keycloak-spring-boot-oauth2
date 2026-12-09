@@ -1,17 +1,17 @@
 # keycloak-spring-boot-oauth2
 
-Production-ready Spring Boot 3.x OAuth2 Resource Server with Keycloak integration. Features JWT validation, Keycloak realm role extraction, multi-tenant support, and Testcontainers integration tests.
+Production-ready Spring Boot 4 OAuth2 Resource Server with Keycloak integration. Features JWT validation, Keycloak realm role extraction, multi-tenant support, and Testcontainers integration tests.
 
 📖 **Full tutorial**: [Keycloak Spring Boot OAuth2 Integration: Complete Developer Guide](https://www.iamdevbox.com/posts/keycloak-spring-boot-oauth2-integration-complete-guide/?utm_source=github&utm_medium=companion-repo&utm_campaign=keycloak-spring-boot-oauth2)
 
 ## Features
 
-- Spring Boot 3.2+ with Spring Security 6.x OAuth2 Resource Server
+- Spring Boot 4.1 with Spring Security 7 OAuth2 Resource Server (tested with Keycloak 26.8.2, Java 17)
 - Keycloak JWT validation via JWKS auto-discovery
 - Custom `KeycloakRoleConverter` — extracts `realm_access.roles` into Spring Security authorities
-- Client-level role extraction from `resource_access`
+- Client roles read from this client's `resource_access` entry only
 - Token audience validation (prevents cross-service token reuse)
-- Multi-tenant realm support with per-realm decoder caching
+- Multi-realm support with a trusted-issuer allowlist (`multitenant` profile)
 - Integration tests with Testcontainers Keycloak container
 - Unit tests using Spring Security's `jwt()` mock
 - Docker Compose for local Keycloak development
@@ -29,7 +29,7 @@ This starts Keycloak at `http://localhost:8080` with a pre-configured `demo` rea
 ### 2. Run the Application
 
 ```bash
-./mvnw spring-boot:run
+mvn spring-boot:run
 ```
 
 The app starts at `http://localhost:8081`.
@@ -73,13 +73,15 @@ curl -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8081/api/admin/use
 src/
 ├── main/java/com/iamdevbox/keycloak/
 │   ├── config/
-│   │   └── SecurityConfig.java          # Security filter chain configuration
+│   │   ├── SecurityConfig.java          # Security filter chain configuration
+│   │   └── MultiTenantConfig.java       # Trusted-issuer multi-realm variant
 │   ├── security/
 │   │   └── KeycloakRoleConverter.java   # Realm role → Spring authority converter
 │   └── controller/
 │       └── UserController.java          # Demo REST endpoints
 └── test/java/com/iamdevbox/keycloak/
     ├── KeycloakIntegrationTest.java     # Testcontainers real Keycloak test
+    ├── MultiTenantSecurityTest.java     # Unlisted realm is rejected
     └── UserControllerUnitTest.java      # JWT mock unit tests
 ```
 
@@ -94,6 +96,7 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:8080/realms/demo
+          audiences: demo-app
 ```
 
 ### Keycloak Role Mapping
@@ -103,7 +106,7 @@ Keycloak places roles in `realm_access.roles` — this is different from standar
 ```json
 {
   "realm_access": {
-    "roles": ["ROLE_USER", "ROLE_ADMIN"]
+    "roles": ["USER", "ADMIN"]
   }
 }
 ```
@@ -113,11 +116,11 @@ Maps to Spring Security authorities: `ROLE_USER`, `ROLE_ADMIN`.
 ## Testing
 
 ```bash
-# Run all tests (starts Keycloak via Testcontainers)
-./mvnw test
+# Run all tests (needs Docker: starts Keycloak via Testcontainers)
+mvn test
 
 # Run unit tests only (no Keycloak required)
-./mvnw test -Dgroups=unit
+mvn test -Dgroups=unit
 ```
 
 ## API Endpoints
@@ -127,7 +130,7 @@ Maps to Spring Security authorities: `ROLE_USER`, `ROLE_ADMIN`.
 | GET | `/api/profile` | USER | Returns token claims for authenticated user |
 | GET | `/api/admin/users` | ADMIN | Admin-only endpoint |
 | GET | `/api/token-info` | Any authenticated | Returns full token metadata |
-| GET | `/public/health` | None | Public health check |
+| GET | `/api/public/health` | None | Public health check |
 
 ## Related IAMDevBox Resources
 

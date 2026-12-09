@@ -6,7 +6,7 @@ import com.iamdevbox.keycloak.security.KeycloakRoleConverter;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -42,6 +42,7 @@ class UserControllerUnitTest {
                         .claim("email", "john@example.com")
                         .claim("realm_access", Map.of("roles", List.of("USER")))
                     )
+                    .authorities(new KeycloakRoleConverter("demo-app"))
                 ))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.username").value("john.doe"));
@@ -61,6 +62,7 @@ class UserControllerUnitTest {
                         .claim("preferred_username", "regular.user")
                         .claim("realm_access", Map.of("roles", List.of("USER")))
                     )
+                    .authorities(new KeycloakRoleConverter("demo-app"))
                 ))
             .andExpect(status().isForbidden());
     }
@@ -73,6 +75,7 @@ class UserControllerUnitTest {
                         .claim("preferred_username", "admin.user")
                         .claim("realm_access", Map.of("roles", List.of("USER", "ADMIN")))
                     )
+                    .authorities(new KeycloakRoleConverter("demo-app"))
                 ))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.adminUser").value("admin.user"));
@@ -83,5 +86,17 @@ class UserControllerUnitTest {
         mockMvc.perform(get("/api/public/health"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"));
+    }
+
+    @Test
+    void adminRoleOnAnotherClient_Returns403() throws Exception {
+        mockMvc.perform(get("/api/admin/users")
+                .with(jwt()
+                    .jwt(jwt -> jwt
+                        .claim("resource_access", Map.of("other-app", Map.of("roles", List.of("ADMIN"))))
+                    )
+                    .authorities(new KeycloakRoleConverter("demo-app"))
+                ))
+            .andExpect(status().isForbidden());
     }
 }
